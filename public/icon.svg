@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <!-- Wallet Accent Gradient -->
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#60a5fa" />
+    </linearGradient>
+    <!-- Shadow Filter -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity="0.3" />
+    </filter>
+  </defs>
+
+  <!-- Background App Icon Shape (Squircle/Rounded Rect) -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- App Icon Content -->
+  <g filter="url(#dropShadow)" transform="translate(96, 96)">
+    <!-- Wallet Body (Back) -->
+    <rect x="20" y="60" width="280" height="180" rx="28" fill="#ffffff" opacity="0.95" />
+    
+    <!-- Money Card popping out -->
+    <rect x="60" y="20" width="200" height="90" rx="16" fill="url(#accentGrad)" />
+    <!-- Line detail on the card -->
+    <line x1="85" y1="45" x2="135" y2="45" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+    <line x1="85" y1="65" x2="115" y2="65" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.8" />
+    
+    <!-- Wallet Body (Front Flap) -->
+    <path d="M 20 100 
+             L 300 100 
+             A 20 20 0 0 1 300 120
+             L 300 212 
+             A 28 28 0 0 1 272 240
+             L 48 240
+             A 28 28 0 0 1 20 212
+             Z" 
+          fill="#ffffff" />
+          
+    <!-- Wallet Clasp (Darker Blue Accent) -->
+    <rect x="230" y="120" width="70" height="48" rx="12" fill="#1e40af" />
+    <!-- Gold Clasp Button -->
+    <circle cx="265" cy="144" r="10" fill="#f59e0b" />
+    
+    <!-- Decorative Trend Line on Wallet Body (Front) -->
+    <path d="M 60 190 Q 100 160 140 185 T 210 140" fill="none" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round" />
+    <!-- Trend Line Arrow Head -->
+    <path d="M 198 140 L 210 140 L 210 152" fill="none" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>
