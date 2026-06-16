@@ -2,12 +2,13 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Plus, Target, DollarSign, Calendar, Sparkles, AlertCircle, X, Trash2 } from 'lucide-react';
+import { Plus, Target, DollarSign, Calendar, Sparkles, AlertCircle, X, Trash2, Edit } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 export const BudgetsView: React.FC = () => {
   const { budgets, transactions, categories, saveBudget, deleteBudget, theme } = useApp();
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const [editingBudgetId, setEditingBudgetId] = useState<string | null>(null);
   const [amount, setAmount] = useState<string>('');
   const [categoryId, setCategoryId] = useState<string>('');
 
@@ -72,6 +73,13 @@ export const BudgetsView: React.FC = () => {
   const globalRemaining = globalBudget ? globalBudget.remaining : 0;
   const globalDailyAverage = remainingDays > 0 ? Math.max(0, globalRemaining / remainingDays) : 0;
 
+  const handleEditClick = (b: any) => {
+    setEditingBudgetId(b.id);
+    setCategoryId(b.categoryId || '');
+    setAmount(b.amount.toString());
+    setShowAddForm(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const amt = parseFloat(amount);
@@ -81,16 +89,17 @@ export const BudgetsView: React.FC = () => {
     }
 
     try {
-      await saveBudget(amt, categoryId || undefined);
+      await saveBudget(amt, categoryId || undefined, editingBudgetId || undefined);
       Swal.fire({
         icon: 'success',
-        title: 'บันทึกงบประมาณสำเร็จ',
+        title: editingBudgetId ? 'แก้ไขงบประมาณสำเร็จ' : 'บันทึกงบประมาณสำเร็จ',
         timer: 1000,
         showConfirmButton: false,
         background: theme === 'dark' ? '#1e293b' : '#ffffff',
       });
       setAmount('');
       setCategoryId('');
+      setEditingBudgetId(null);
       setShowAddForm(false);
     } catch (err: any) {
       Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
@@ -174,7 +183,14 @@ export const BudgetsView: React.FC = () => {
           <p className="text-[10px] text-slate-400">กำหนดเป้าหมายเพื่อป้องกันกระเป๋าเงินรั่วไหล</p>
         </div>
         <button
-          onClick={() => setShowAddForm(!showAddForm)}
+          onClick={() => {
+            if (showAddForm) {
+              setAmount('');
+              setCategoryId('');
+              setEditingBudgetId(null);
+            }
+            setShowAddForm(!showAddForm);
+          }}
           className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
         >
           {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -185,7 +201,9 @@ export const BudgetsView: React.FC = () => {
       {/* Add / Update form */}
       {showAddForm && (
         <form onSubmit={handleSubmit} className="glass-panel p-6 rounded-3xl border border-slate-200/45 dark:border-slate-800/80 space-y-4 animate-scale-in">
-          <h4 className="font-extrabold text-xs text-slate-400 uppercase tracking-widest">ข้อมูลตั้งค่างบประมาณ</h4>
+          <h4 className="font-extrabold text-xs text-slate-400 uppercase tracking-widest">
+            {editingBudgetId ? 'แก้ไขข้อมูลตั้งค่างบประมาณ' : 'ข้อมูลตั้งค่างบประมาณ'}
+          </h4>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
@@ -219,13 +237,27 @@ export const BudgetsView: React.FC = () => {
 
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 flex space-x-2">
             <button
               type="submit"
               className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs transition cursor-pointer"
             >
-              บันทึกงบประมาณ
+              {editingBudgetId ? 'บันทึกการแก้ไข' : 'บันทึกงบประมาณ'}
             </button>
+            {editingBudgetId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAmount('');
+                  setCategoryId('');
+                  setEditingBudgetId(null);
+                  setShowAddForm(false);
+                }}
+                className="px-6 py-3 bg-slate-400 hover:bg-slate-500 text-white font-bold rounded-2xl text-xs transition cursor-pointer"
+              >
+                ยกเลิก
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -255,12 +287,22 @@ export const BudgetsView: React.FC = () => {
                   </h4>
                 </div>
                 
-                <button
-                  onClick={() => handleDelete(b.id, b.name)}
-                  className="p-1.5 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex space-x-1">
+                  <button
+                    onClick={() => handleEditClick(b)}
+                    className="p-1.5 text-slate-400 hover:text-brand-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
+                    title="แก้ไขงบประมาณ"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(b.id, b.name)}
+                    className="p-1.5 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
+                    title="ลบงบประมาณ"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Progress visual */}

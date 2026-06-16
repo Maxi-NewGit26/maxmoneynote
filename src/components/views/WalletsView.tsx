@@ -2,12 +2,13 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Plus, Trash2, Coins, CreditCard, Smartphone, Wallet as WalletIcon, Check, X } from 'lucide-react';
+import { Plus, Trash2, Coins, CreditCard, Smartphone, Wallet as WalletIcon, Check, X, Edit } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 export const WalletsView: React.FC = () => {
-  const { wallets, addWallet, deleteWallet, theme } = useApp();
+  const { wallets, addWallet, updateWallet, deleteWallet, theme } = useApp();
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const [editingWalletId, setEditingWalletId] = useState<string | null>(null);
   const [name, setName] = useState<string>('');
   const [type, setType] = useState<string>('bank');
   const [initialBalance, setInitialBalance] = useState<string>('');
@@ -32,41 +33,79 @@ export const WalletsView: React.FC = () => {
     '#ff5722', // Orange
   ];
 
+  const handleEditClick = (w: any) => {
+    setEditingWalletId(w.id);
+    setName(w.name);
+    setType(w.type);
+    setColor(w.color || '#0ea5e9');
+    setIcon(w.icon || 'CreditCard');
+    setInitialBalance(w.initialBalance.toString());
+    setShowAddForm(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const balance = parseFloat(initialBalance);
     if (!name) {
       Swal.fire('กรุณาระบุชื่อบัญชี', '', 'warning');
       return;
     }
-    if (isNaN(balance)) {
-      Swal.fire('ยอดเงินเริ่มต้นไม่ถูกต้อง', '', 'error');
-      return;
-    }
 
-    try {
-      await addWallet({
-        name,
-        type,
-        initialBalance: balance,
-        icon,
-        color
-      });
+    if (!editingWalletId) {
+      const balance = parseFloat(initialBalance);
+      if (isNaN(balance)) {
+        Swal.fire('ยอดเงินเริ่มต้นไม่ถูกต้อง', '', 'error');
+        return;
+      }
 
-      Swal.fire({
-        icon: 'success',
-        title: 'สร้างกระเป๋าเงินสำเร็จ',
-        timer: 1000,
-        showConfirmButton: false,
-        background: theme === 'dark' ? '#1e293b' : '#ffffff',
-      });
+      try {
+        await addWallet({
+          name,
+          type,
+          initialBalance: balance,
+          icon,
+          color
+        });
 
-      // Reset
-      setName('');
-      setInitialBalance('');
-      setShowAddForm(false);
-    } catch (err: any) {
-      Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+        Swal.fire({
+          icon: 'success',
+          title: 'สร้างกระเป๋าเงินสำเร็จ',
+          timer: 1000,
+          showConfirmButton: false,
+          background: theme === 'dark' ? '#1e293b' : '#ffffff',
+        });
+
+        // Reset
+        setName('');
+        setInitialBalance('');
+        setShowAddForm(false);
+      } catch (err: any) {
+        Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+      }
+    } else {
+      try {
+        await updateWallet(editingWalletId, {
+          name,
+          type,
+          color,
+          icon
+        });
+
+        Swal.fire({
+          icon: 'success',
+          title: 'แก้ไขกระเป๋าเงินสำเร็จ',
+          timer: 1000,
+          showConfirmButton: false,
+          background: theme === 'dark' ? '#1e293b' : '#ffffff',
+        });
+
+        // Reset
+        setName('');
+        setInitialBalance('');
+        setEditingWalletId(null);
+        setShowAddForm(false);
+      } catch (err: any) {
+        Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+      }
     }
   };
 
@@ -113,7 +152,14 @@ export const WalletsView: React.FC = () => {
           <p className="text-[10px] text-slate-400">จัดการช่องทางรายรับรายจ่ายเงินเก็บของคุณ</p>
         </div>
         <button
-          onClick={() => setShowAddForm(!showAddForm)}
+          onClick={() => {
+            if (showAddForm) {
+              setName('');
+              setInitialBalance('');
+              setEditingWalletId(null);
+            }
+            setShowAddForm(!showAddForm);
+          }}
           className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer shadow-md shadow-brand-500/10"
         >
           {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -124,9 +170,11 @@ export const WalletsView: React.FC = () => {
       {/* Add Form Card */}
       {showAddForm && (
         <form onSubmit={handleSubmit} className="glass-panel p-6 rounded-3xl border border-slate-200/40 dark:border-slate-800/80 space-y-4 animate-scale-in">
-          <h4 className="font-extrabold text-xs text-slate-400 uppercase tracking-widest">ข้อมูลบัญชีเงินใหม่</h4>
+          <h4 className="font-extrabold text-xs text-slate-400 uppercase tracking-widest">
+            {editingWalletId ? 'แก้ไขข้อมูลกระเป๋าเงิน' : 'ข้อมูลบัญชีเงินใหม่'}
+          </h4>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className={`grid grid-cols-1 ${editingWalletId ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-4`}>
             
             {/* Account Name */}
             <div>
@@ -162,17 +210,19 @@ export const WalletsView: React.FC = () => {
             </div>
 
             {/* Initial Balance */}
-            <div>
-              <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">ยอดเริ่มต้น (บาท)</label>
-              <input
-                type="number"
-                required
-                placeholder="0.00"
-                value={initialBalance}
-                onChange={(e) => setInitialBalance(e.target.value)}
-                className="w-full p-3 bg-slate-100/50 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 rounded-2xl text-xs focus:outline-none"
-              />
-            </div>
+            {!editingWalletId && (
+              <div>
+                <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">ยอดเริ่มต้น (บาท)</label>
+                <input
+                  type="number"
+                  required
+                  placeholder="0.00"
+                  value={initialBalance}
+                  onChange={(e) => setInitialBalance(e.target.value)}
+                  className="w-full p-3 bg-slate-100/50 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 rounded-2xl text-xs focus:outline-none"
+                />
+              </div>
+            )}
 
           </div>
 
@@ -196,13 +246,27 @@ export const WalletsView: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 flex space-x-2">
             <button
               type="submit"
-              className="w-full md:w-auto px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs transition cursor-pointer"
+              className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs transition cursor-pointer"
             >
-              สร้างกระเป๋าเงิน
+              {editingWalletId ? 'บันทึกการแก้ไข' : 'สร้างกระเป๋าเงิน'}
             </button>
+            {editingWalletId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setName('');
+                  setInitialBalance('');
+                  setEditingWalletId(null);
+                  setShowAddForm(false);
+                }}
+                className="px-6 py-3 bg-slate-400 hover:bg-slate-500 text-white font-bold rounded-2xl text-xs transition cursor-pointer"
+              >
+                ยกเลิก
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -218,21 +282,31 @@ export const WalletsView: React.FC = () => {
               boxShadow: `0 10px 20px -10px ${w.color}50`
             }}
           >
-            {/* Top Row: Icon & Delete */}
+            {/* Top Row: Icon & Actions */}
             <div className="flex justify-between items-start">
               <div className="p-2.5 bg-white/15 backdrop-blur-md rounded-2xl">
                 {getWalletIcon(w.icon)}
               </div>
               
-              {/* Avoid deleting the last wallet */}
-              {wallets.length > 1 && (
+              <div className="flex space-x-1 opacity-0 group-hover:opacity-100 transition duration-200">
                 <button
-                  onClick={() => handleDelete(w.id, w.name)}
-                  className="p-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-xl transition cursor-pointer opacity-0 group-hover:opacity-100"
+                  onClick={() => handleEditClick(w)}
+                  className="p-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-xl transition cursor-pointer"
+                  title="แก้ไขกระเป๋าเงิน"
                 >
-                  <Trash2 className="w-4 h-4 text-white" />
+                  <Edit className="w-4 h-4 text-white" />
                 </button>
-              )}
+                {/* Avoid deleting the last wallet */}
+                {wallets.length > 1 && (
+                  <button
+                    onClick={() => handleDelete(w.id, w.name)}
+                    className="p-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-sm rounded-xl transition cursor-pointer"
+                    title="ลบกระเป๋าเงิน"
+                  >
+                    <Trash2 className="w-4 h-4 text-white" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Bottom Row: Balance & Name */}

@@ -38,7 +38,7 @@ interface AppContextType {
   updateTransaction: (id: string, updates: Partial<Transaction>) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
   
-  saveBudget: (amount: number, categoryId?: string) => Promise<void>;
+  saveBudget: (amount: number, categoryId?: string, id?: string) => Promise<void>;
   deleteBudget: (id: string) => Promise<void>;
   
   addSavingGoal: (goal: Omit<SavingGoal, 'id' | 'createdAt' | 'currentAmount' | 'userId'>) => Promise<void>;
@@ -391,11 +391,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // Budgets CRUD
-  const saveBudget = async (amount: number, categoryId?: string) => {
+  const saveBudget = async (amount: number, categoryId?: string, id?: string) => {
     if (!user) return;
     const db = await dbProvider.getDb();
     const now = new Date();
     const saved = await db.saveBudget({
+      id,
       userId: user.id,
       categoryId,
       month: now.getMonth() + 1,

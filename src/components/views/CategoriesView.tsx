@@ -2,8 +2,9 @@
 
 import React, { useState, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
+import { Category } from '../../types';
 import {
-  Plus, Trash2, Check, X, Search,
+  Plus, Trash2, Check, X, Search, Edit,
   // Expense icons
   Utensils, Coffee, ShoppingBag, ShoppingCart, Car, Bus, Fuel, Home,
   Zap, Wifi, Phone, Smartphone, Monitor, Gamepad2, Film, Music,
@@ -97,9 +98,10 @@ export const renderIcon = (iconName: string, className: string = 'w-4 h-4') => {
 };
 
 export const CategoriesView: React.FC = () => {
-  const { categories, addCategory, deleteCategory, theme } = useApp();
+  const { categories, addCategory, updateCategory, deleteCategory, theme } = useApp();
   const [activeType, setActiveType] = useState<'expense' | 'income' | 'savings'>('expense');
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
   
   const [name, setName] = useState<string>('');
   const [parentId, setParentId] = useState<string>('');
@@ -153,10 +155,20 @@ export const CategoriesView: React.FC = () => {
   const handleTypeChange = (type: 'expense' | 'income' | 'savings') => {
     setActiveType(type);
     setShowAddForm(false);
+    setEditingCategoryId(null);
     // Set default icon for each type
     if (type === 'expense') setIcon('Utensils');
     else if (type === 'income') setIcon('Wallet');
     else setIcon('PiggyBank');
+  };
+
+  const handleEditClick = (c: Category) => {
+    setEditingCategoryId(c.id);
+    setName(c.name);
+    setParentId(c.parentId || '');
+    setIcon(c.icon);
+    setColor(c.color || '#f43f5e');
+    setShowAddForm(true);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -167,25 +179,43 @@ export const CategoriesView: React.FC = () => {
     }
 
     try {
-      await addCategory({
-        name,
-        type: activeType,
-        parentId: parentId || undefined,
-        icon: icon,
-        color: parentId ? '#cbd5e1' : color,
-      });
+      if (!editingCategoryId) {
+        await addCategory({
+          name,
+          type: activeType,
+          parentId: parentId || undefined,
+          icon: icon,
+          color: parentId ? '#cbd5e1' : color,
+        });
 
-      Swal.fire({
-        icon: 'success',
-        title: 'สร้างหมวดหมู่สำเร็จ',
-        timer: 1000,
-        showConfirmButton: false,
-        background: theme === 'dark' ? '#1e293b' : '#ffffff',
-      });
+        Swal.fire({
+          icon: 'success',
+          title: 'สร้างหมวดหมู่สำเร็จ',
+          timer: 1000,
+          showConfirmButton: false,
+          background: theme === 'dark' ? '#1e293b' : '#ffffff',
+        });
+      } else {
+        await updateCategory(editingCategoryId, {
+          name,
+          parentId: parentId || undefined,
+          icon: icon,
+          color: parentId ? '#cbd5e1' : color,
+        });
+
+        Swal.fire({
+          icon: 'success',
+          title: 'แก้ไขหมวดหมู่สำเร็จ',
+          timer: 1000,
+          showConfirmButton: false,
+          background: theme === 'dark' ? '#1e293b' : '#ffffff',
+        });
+      }
 
       setName('');
       setParentId('');
       setIconSearch('');
+      setEditingCategoryId(null);
       setShowAddForm(false);
     } catch (err: any) {
       Swal.fire('ล้มเหลว', err.message, 'error');
@@ -256,7 +286,14 @@ export const CategoriesView: React.FC = () => {
         </div>
 
         <button
-          onClick={() => setShowAddForm(!showAddForm)}
+          onClick={() => {
+            if (showAddForm) {
+              setName('');
+              setParentId('');
+              setEditingCategoryId(null);
+            }
+            setShowAddForm(!showAddForm);
+          }}
           className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
         >
           {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -268,7 +305,7 @@ export const CategoriesView: React.FC = () => {
       {showAddForm && (
         <form onSubmit={handleSubmit} className="glass-panel p-6 rounded-3xl border border-slate-200/45 dark:border-slate-800/80 space-y-5 animate-scale-in">
           <h4 className="font-extrabold text-xs text-slate-400 uppercase tracking-widest">
-            ข้อมูลหมวดหมู่ ({activeType === 'expense' ? 'รายจ่าย' : activeType === 'income' ? 'รายรับ' : 'การออม'})
+            {editingCategoryId ? 'แก้ไขข้อมูลหมวดหมู่' : 'ข้อมูลหมวดหมู่'} ({activeType === 'expense' ? 'รายจ่าย' : activeType === 'income' ? 'รายรับ' : 'การออม'})
           </h4>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -400,13 +437,27 @@ export const CategoriesView: React.FC = () => {
             </div>
           )}
 
-          <div className="pt-2">
+          <div className="pt-2 flex space-x-2">
             <button
               type="submit"
               className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs transition cursor-pointer shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30"
             >
-              เพิ่มหมวดหมู่
+              {editingCategoryId ? 'บันทึกการแก้ไข' : 'เพิ่มหมวดหมู่'}
             </button>
+            {editingCategoryId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setName('');
+                  setParentId('');
+                  setEditingCategoryId(null);
+                  setShowAddForm(false);
+                }}
+                className="px-6 py-3 bg-slate-400 hover:bg-slate-500 text-white font-bold rounded-2xl text-xs transition cursor-pointer shadow-md"
+              >
+                ยกเลิก
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -438,13 +489,22 @@ export const CategoriesView: React.FC = () => {
                     {cat.name}
                   </h4>
                 </div>
-                <button
-                  onClick={() => handleDelete(cat.id, cat.name)}
-                  className="p-1.5 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
-                  title="ลบหมวดหมู่หลัก"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex space-x-1">
+                  <button
+                    onClick={() => handleEditClick(cat)}
+                    className="p-1.5 text-slate-400 hover:text-brand-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
+                    title="แก้ไขหมวดหมู่หลัก"
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(cat.id, cat.name)}
+                    className="p-1.5 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
+                    title="ลบหมวดหมู่หลัก"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Subcategories list */}
@@ -463,9 +523,17 @@ export const CategoriesView: React.FC = () => {
                           {renderIcon(sub.icon || 'Tag', 'w-3 h-3')}
                         </span>
                         {sub.name}
+                        <button
+                          onClick={() => handleEditClick(sub)}
+                          className="ml-1.5 text-slate-400 hover:text-brand-500 cursor-pointer"
+                          title="แก้ไขหมวดหมู่ย่อย"
+                        >
+                          ✎
+                        </button>
                         <button 
                           onClick={() => handleDelete(sub.id, sub.name)}
                           className="ml-1 text-slate-400 hover:text-rose-500 cursor-pointer"
+                          title="ลบหมวดหมู่ย่อย"
                         >
                           ×
                         </button>
