@@ -45,6 +45,8 @@ export class FirebaseDb implements IDatabase {
         id: fbUser.uid,
         name: data.name || fbUser.displayName || 'User',
         email: data.email || fbUser.email || '',
+        username: data.username || '',
+        photoURL: data.photoURL || fbUser.photoURL || '',
         createdAt: data.createdAt || new Date().toISOString()
       };
     }
@@ -53,12 +55,54 @@ export class FirebaseDb implements IDatabase {
       id: fbUser.uid,
       name: fbUser.displayName || 'User',
       email: fbUser.email || '',
+      username: '',
+      photoURL: fbUser.photoURL || '',
       createdAt: new Date().toISOString()
     };
   }
 
   async signInMockUser(email: string, name: string): Promise<User> {
     throw new Error('Please use Firebase Authentication methods in Firebase mode.');
+  }
+
+  async updateUser(id: string, updates: Partial<User>): Promise<User> {
+    const docRef = doc(db, 'users', id);
+    await setDoc(docRef, cleanData(updates), { merge: true });
+    
+    // Update Firebase Auth profile if the active user matches
+    const fbUser = auth.currentUser;
+    if (fbUser && fbUser.uid === id) {
+      try {
+        const { updateProfile } = await import('firebase/auth');
+        const authUpdates: { displayName?: string; photoURL?: string } = {};
+        if (updates.name) authUpdates.displayName = updates.name;
+        
+        // Firebase Auth only accepts URLs <= 2048 chars. Avoid sending Base64 strings.
+        if (updates.photoURL && !updates.photoURL.startsWith('data:')) {
+          authUpdates.photoURL = updates.photoURL;
+        } else if (updates.photoURL === '') {
+          authUpdates.photoURL = ''; // Reset photoURL
+        }
+
+        if (Object.keys(authUpdates).length > 0) {
+          await updateProfile(fbUser, authUpdates);
+        }
+      } catch (authError) {
+        console.warn('Failed to sync changes to Firebase Auth profile:', authError);
+        // Do not throw this error; Firestore was already updated successfully.
+      }
+    }
+
+    const snap = await getDoc(docRef);
+    const data = snap.data();
+    return {
+      id: snap.id,
+      name: data?.name || '',
+      email: data?.email || '',
+      username: data?.username || '',
+      photoURL: data?.photoURL || '',
+      createdAt: data?.createdAt || new Date().toISOString()
+    } as User;
   }
 
   async signOut(): Promise<void> {

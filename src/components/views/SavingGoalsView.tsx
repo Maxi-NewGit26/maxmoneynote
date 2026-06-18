@@ -2,12 +2,13 @@
 
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { Plus, Target, Calendar, Sparkles, CheckCircle2, Trash2, ArrowUpRight, Coins, X } from 'lucide-react';
+import { Plus, Target, Calendar, Sparkles, CheckCircle2, Trash2, ArrowUpRight, Coins, X, Edit } from 'lucide-react';
 import Swal from 'sweetalert2';
 
 export const SavingGoalsView: React.FC = () => {
-  const { savingGoals, wallets, addSavingGoal, deleteSavingGoal, depositSavingGoal, theme } = useApp();
+  const { savingGoals, wallets, addSavingGoal, updateSavingGoal, deleteSavingGoal, depositSavingGoal, theme } = useApp();
   const [showAddForm, setShowAddForm] = useState<boolean>(false);
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   
   const [name, setName] = useState<string>('');
   const [targetAmount, setTargetAmount] = useState<string>('');
@@ -16,6 +17,16 @@ export const SavingGoalsView: React.FC = () => {
   const [note, setNote] = useState<string>('');
 
   const emojis = ['🎯', '✈️', '🏠', '🚗', '💻', '📱', '💍', '🎓', '💰', '🎁'];
+
+  const handleEditClick = (g: any) => {
+    setEditingGoalId(g.id);
+    setName(g.name);
+    setTargetAmount(g.targetAmount !== undefined && g.targetAmount !== null ? g.targetAmount.toString() : '0');
+    setTargetDate(g.targetDate);
+    setIcon(g.icon || '🎯');
+    setNote(g.note || '');
+    setShowAddForm(true);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,21 +45,39 @@ export const SavingGoalsView: React.FC = () => {
     }
 
     try {
-      await addSavingGoal({
-        name,
-        targetAmount: target,
-        targetDate,
-        icon,
-        note
-      });
+      if (!editingGoalId) {
+        await addSavingGoal({
+          name,
+          targetAmount: target,
+          targetDate,
+          icon,
+          note
+        });
 
-      Swal.fire({
-        icon: 'success',
-        title: 'สร้างเป้าหมายการออมสำเร็จ',
-        timer: 1000,
-        showConfirmButton: false,
-        background: theme === 'dark' ? '#1e293b' : '#ffffff',
-      });
+        Swal.fire({
+          icon: 'success',
+          title: 'สร้างเป้าหมายการออมสำเร็จ',
+          timer: 1000,
+          showConfirmButton: false,
+          background: theme === 'dark' ? '#1e293b' : '#ffffff',
+        });
+      } else {
+        await updateSavingGoal(editingGoalId, {
+          name,
+          targetAmount: target,
+          targetDate,
+          icon,
+          note
+        });
+
+        Swal.fire({
+          icon: 'success',
+          title: 'แก้ไขเป้าหมายการออมสำเร็จ',
+          timer: 1000,
+          showConfirmButton: false,
+          background: theme === 'dark' ? '#1e293b' : '#ffffff',
+        });
+      }
 
       // Reset
       setName('');
@@ -56,6 +85,7 @@ export const SavingGoalsView: React.FC = () => {
       setTargetDate('');
       setIcon('🎯');
       setNote('');
+      setEditingGoalId(null);
       setShowAddForm(false);
     } catch (err: any) {
       Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
@@ -170,7 +200,17 @@ export const SavingGoalsView: React.FC = () => {
         </div>
         
         <button
-          onClick={() => setShowAddForm(!showAddForm)}
+          onClick={() => {
+            if (showAddForm) {
+              setName('');
+              setTargetAmount('');
+              setTargetDate('');
+              setIcon('🎯');
+              setNote('');
+              setEditingGoalId(null);
+            }
+            setShowAddForm(!showAddForm);
+          }}
           className="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-2xl text-xs font-bold flex items-center space-x-1.5 transition cursor-pointer"
         >
           {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
@@ -181,7 +221,9 @@ export const SavingGoalsView: React.FC = () => {
       {/* Add Form */}
       {showAddForm && (
         <form onSubmit={handleSubmit} className="glass-panel p-6 rounded-3xl border border-slate-200/45 dark:border-slate-800/80 space-y-4 animate-scale-in">
-          <h4 className="font-extrabold text-xs text-slate-400 uppercase tracking-widest">ข้อมูลเป้าหมายใหม่</h4>
+          <h4 className="font-extrabold text-xs text-slate-400 uppercase tracking-widest">
+            {editingGoalId ? 'แก้ไขข้อมูลเป้าหมาย' : 'ข้อมูลเป้าหมายใหม่'}
+          </h4>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             
@@ -255,13 +297,30 @@ export const SavingGoalsView: React.FC = () => {
             />
           </div>
 
-          <div className="pt-2">
+          <div className="pt-2 flex space-x-2">
             <button
               type="submit"
               className="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl text-xs transition cursor-pointer"
             >
-              สร้างเป้าหมาย
+              {editingGoalId ? 'บันทึกการแก้ไข' : 'สร้างเป้าหมาย'}
             </button>
+            {editingGoalId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setName('');
+                  setTargetAmount('');
+                  setTargetDate('');
+                  setIcon('🎯');
+                  setNote('');
+                  setEditingGoalId(null);
+                  setShowAddForm(false);
+                }}
+                className="px-6 py-3 bg-slate-400 hover:bg-slate-500 text-white font-bold rounded-2xl text-xs transition cursor-pointer"
+              >
+                ยกเลิก
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -295,12 +354,22 @@ export const SavingGoalsView: React.FC = () => {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => handleDelete(g.id, g.name)}
-                    className="p-1.5 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex space-x-1">
+                    <button
+                      onClick={() => handleEditClick(g)}
+                      className="p-1.5 text-slate-400 hover:text-brand-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
+                      title="แก้ไขเป้าหมาย"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(g.id, g.name)}
+                      className="p-1.5 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/50 transition cursor-pointer"
+                      title="ลบเป้าหมาย"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Progress Bar */}

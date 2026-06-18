@@ -56,6 +56,7 @@ interface AppContextType {
   exportLocalData: () => string;
   importLocalData: (jsonStr: string) => boolean;
   syncLocalToFirebase: () => Promise<void>;
+  updateUserProfile: (updates: Partial<User>) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -304,6 +305,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       background: theme === 'dark' ? '#1e293b' : '#ffffff',
       color: theme === 'dark' ? '#f1f5f9' : '#0f172a',
     });
+  };
+
+  const updateUserProfile = async (updates: Partial<User>) => {
+    if (!user) return;
+    const db = await dbProvider.getDb();
+    const updated = await db.updateUser(user.id, updates);
+    setUser(updated);
   };
 
   // Wallets CRUD
@@ -757,7 +765,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addSavingGoal, updateSavingGoal, deleteSavingGoal, depositSavingGoal,
       addRecurringTransaction, updateRecurringTransaction, deleteRecurringTransaction,
       markNotificationRead, clearAllNotifications,
-      exportLocalData, importLocalData, syncLocalToFirebase
+      exportLocalData, importLocalData, syncLocalToFirebase, updateUserProfile
     }}>
       {children}
     </AppContext.Provider>

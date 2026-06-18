@@ -9,7 +9,7 @@ import {
 import { ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 
 export const DashboardView: React.FC<{ setActiveTab: (tab: string) => void }> = ({ setActiveTab }) => {
-  const { wallets, transactions, budgets, savingGoals, categories, theme } = useApp();
+  const { user, wallets, transactions, budgets, savingGoals, categories, theme } = useApp();
 
   const now = new Date();
   const currentMonth = now.getMonth() + 1;
@@ -128,6 +128,65 @@ export const DashboardView: React.FC<{ setActiveTab: (tab: string) => void }> = 
   return (
     <div className="space-y-6 animate-slide-up pb-10">
       
+      {/* User Profile Header Card */}
+      {user && (
+        <div className="glass-panel p-6 rounded-3xl border border-slate-200/40 dark:border-slate-800/80 shadow-sm flex flex-col md:flex-row items-center md:justify-between gap-4 bg-gradient-to-br from-white/60 to-white/40 dark:from-slate-900/60 dark:to-slate-900/40">
+          <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left w-full md:w-auto">
+            {/* Profile Picture */}
+            <div className="relative shrink-0">
+              <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-brand-500/30 shadow-md flex items-center justify-center bg-slate-100 dark:bg-slate-850">
+                {user.photoURL ? (
+                  <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-2xl font-extrabold text-brand-500 uppercase">
+                    {user.name ? user.name.charAt(0) : 'U'}
+                  </span>
+                )}
+              </div>
+              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full" />
+            </div>
+            
+            {/* User Info */}
+            <div className="space-y-1">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 justify-center sm:justify-start">
+                <h2 className="text-lg font-black text-slate-800 dark:text-slate-100">
+                  สวัสดีครับ, คุณ {user.name}
+                </h2>
+                {user.username && (
+                  <span className="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold rounded-full self-center">
+                    @{user.username}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                {new Date().toLocaleDateString('th-TH', {
+                  weekday: 'long',
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric'
+                })}
+              </p>
+            </div>
+          </div>
+
+          {/* Quick Stats Grid */}
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 w-full md:w-auto">
+            <div className="px-4 py-2 bg-slate-100/50 dark:bg-slate-800/45 rounded-2xl border border-slate-200/20 text-center min-w-[90px]">
+              <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">กระเป๋าเงิน</p>
+              <p className="text-xs font-black text-brand-500">{wallets.length} บัญชี</p>
+            </div>
+            <div className="px-4 py-2 bg-slate-100/50 dark:bg-slate-800/45 rounded-2xl border border-slate-200/20 text-center min-w-[90px]">
+              <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">เป้าหมายการออม</p>
+              <p className="text-xs font-black text-purple-500">{savingGoals.length} รายการ</p>
+            </div>
+            <div className="px-4 py-2 bg-slate-100/50 dark:bg-slate-800/45 rounded-2xl border border-slate-200/20 text-center min-w-[90px]">
+              <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">ธุรกรรมเดือนนี้</p>
+              <p className="text-xs font-black text-emerald-500">{thisMonthTxs.length} รายการ</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Motivational Toast */}
       <div className="p-4 bg-gradient-to-r from-brand-500 to-brand-400 text-white rounded-3xl shadow-lg shadow-brand-500/15 flex items-center space-x-3 border border-brand-400">
         <div className="p-2 rounded-2xl bg-white/10">

@@ -89,6 +89,14 @@ export class LocalDb implements IDatabase {
     return user;
   }
 
+  async updateUser(id: string, updates: Partial<User>): Promise<User> {
+    const user = this.get<User | null>(KEYS.USER, null);
+    if (!user || user.id !== id) throw new Error('User not found');
+    const updated = { ...user, ...updates };
+    this.set(KEYS.USER, updated);
+    return updated;
+  }
+
   async signOut(): Promise<void> {
     if (typeof window !== 'undefined') {
       localStorage.removeItem(KEYS.USER);

@@ -63,10 +63,22 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         </div>
 
         {/* User Profile Info */}
-        <div className="p-4 mx-3 my-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/30">
-          <p className="text-xs text-slate-400 dark:text-slate-500 font-semibold uppercase tracking-wider">บัญชีผู้ใช้</p>
-          <p className="text-sm font-bold truncate mt-0.5">{user?.name || 'Guest User'}</p>
-          <p className="text-xs text-slate-400 truncate mt-0.5">{user?.email}</p>
+        <div className="p-4 mx-3 my-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200/30 flex items-center space-x-3">
+          {user?.photoURL ? (
+            <img 
+              src={user.photoURL} 
+              alt="Profile" 
+              className="w-10 h-10 rounded-full object-cover border-2 border-brand-500 shadow-sm"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-500 to-purple-500 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+              {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+            </div>
+          )}
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-extrabold truncate text-slate-800 dark:text-slate-200">{user?.name || 'Guest User'}</p>
+            <p className="text-[10px] text-slate-450 dark:text-slate-400 truncate mt-0.5">{user?.email}</p>
+          </div>
         </div>
 
         {/* Main Navigation */}
@@ -128,8 +140,14 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* --- MOBILE NAV DRAWER --- */}
       {isSidebarOpen && (
-        <div className="md:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 transition-opacity">
-          <div className="fixed inset-y-0 left-0 w-72 bg-white dark:bg-slate-900 p-6 flex flex-col h-full animate-fade-in shadow-2xl">
+        <div 
+          onClick={() => setIsSidebarOpen(false)}
+          className="md:hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 transition-opacity cursor-pointer"
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-y-0 left-0 w-72 bg-white dark:bg-slate-900 p-6 flex flex-col h-full animate-fade-in shadow-2xl cursor-default"
+          >
             <div className="flex items-center justify-between mb-8">
               <span className="font-extrabold text-xl">
                 Max<span className="text-brand-500">Money</span>
@@ -140,9 +158,22 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
 
             {/* Profile Info */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl mb-6 border border-slate-200/30">
-              <p className="text-sm font-bold truncate">{user?.name || 'Guest User'}</p>
-              <p className="text-xs text-slate-400 truncate mt-0.5">{user?.email}</p>
+            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl mb-6 border border-slate-200/30 flex items-center space-x-3">
+              {user?.photoURL ? (
+                <img 
+                  src={user.photoURL} 
+                  alt="Profile" 
+                  className="w-10 h-10 rounded-full object-cover border-2 border-brand-500 shadow-sm"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-500 to-purple-500 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+                  {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold truncate">{user?.name || 'Guest User'}</p>
+                <p className="text-xs text-slate-400 truncate mt-0.5">{user?.email}</p>
+              </div>
             </div>
 
             {/* Nav list */}

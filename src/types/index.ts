@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   username?: string;
+  photoURL?: string;
   createdAt: string;
 }
 

@@ -7,6 +7,7 @@ export interface IDatabase {
   // Authentication check/mock
   getCurrentUser(): Promise<User | null>;
   signInMockUser(email: string, name: string): Promise<User>;
+  updateUser(id: string, updates: Partial<User>): Promise<User>;
   signOut(): Promise<void>;
 
   // Wallets
