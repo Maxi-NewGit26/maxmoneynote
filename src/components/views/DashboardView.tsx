@@ -4,7 +4,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { 
   TrendingUp, TrendingDown, PiggyBank, Wallet as WalletIcon, 
-  AlertTriangle, CheckCircle, Sparkles, ChevronRight, ArrowUpRight 
+  AlertTriangle, CheckCircle, Sparkles, ChevronRight, ArrowUpRight, Calendar 
 } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 
@@ -128,61 +128,59 @@ export const DashboardView: React.FC<{ setActiveTab: (tab: string) => void }> = 
   return (
     <div className="space-y-6 animate-slide-up pb-10">
       
-      {/* User Profile Header Card */}
+      {/* User Welcome Card */}
       {user && (
-        <div className="glass-panel p-6 rounded-3xl border border-slate-200/40 dark:border-slate-800/80 shadow-sm flex flex-col md:flex-row items-center md:justify-between gap-4 bg-gradient-to-br from-white/60 to-white/40 dark:from-slate-900/60 dark:to-slate-900/40">
-          <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left w-full md:w-auto">
-            {/* Profile Picture */}
-            <div className="relative shrink-0">
-              <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-brand-500/30 shadow-md flex items-center justify-center bg-slate-100 dark:bg-slate-850">
-                {user.photoURL ? (
-                  <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-2xl font-extrabold text-brand-500 uppercase">
-                    {user.name ? user.name.charAt(0) : 'U'}
-                  </span>
-                )}
+        <div className="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/80 shadow-sm flex flex-col-reverse sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-brand-500/5 via-purple-500/5 to-transparent relative overflow-hidden">
+          {/* Subtle background glow decorative element */}
+          <div className="absolute -left-10 -bottom-10 w-40 h-40 bg-brand-500/10 rounded-full blur-2xl pointer-events-none" />
+
+          {/* Left Side: User Info & Date */}
+          <div className="space-y-2 text-center sm:text-left relative z-10 flex-1">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 bg-brand-500/10 text-brand-500 dark:text-brand-400 text-[11px] font-bold rounded-full">
+                <span>👋 ยินดีต้อนรับกลับมา</span>
               </div>
-              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full" />
-            </div>
-            
-            {/* User Info */}
-            <div className="space-y-1">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 justify-center sm:justify-start">
-                <h2 className="text-lg font-black text-slate-800 dark:text-slate-100">
-                  สวัสดีครับ, คุณ {user.name}
-                </h2>
-                {user.username && (
-                  <span className="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold rounded-full self-center">
-                    @{user.username}
-                  </span>
-                )}
+              <div className="flex items-center space-x-1.5 px-2.5 py-0.5 bg-slate-100/80 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-[11px] font-semibold rounded-full">
+                <Calendar className="w-3 h-3 text-brand-500" />
+                <span>
+                  {new Date().toLocaleDateString('th-TH', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                  })}
+                </span>
               </div>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
-                {new Date().toLocaleDateString('th-TH', {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}
-              </p>
             </div>
+
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <h2 className="text-xl md:text-2xl font-black text-slate-800 dark:text-slate-100 tracking-tight">
+                คุณ {user.name}
+              </h2>
+              {user.username && (
+                <span className="text-xs px-2 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-medium rounded-lg">
+                  @{user.username}
+                </span>
+              )}
+            </div>
+
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              ขอให้เป็นวันที่ดีสำหรับการจัดการการเงินของคุณวันนี้ 🚀
+            </p>
           </div>
 
-          {/* Quick Stats Grid */}
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2 w-full md:w-auto">
-            <div className="px-4 py-2 bg-slate-100/50 dark:bg-slate-800/45 rounded-2xl border border-slate-200/20 text-center min-w-[90px]">
-              <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">กระเป๋าเงิน</p>
-              <p className="text-xs font-black text-brand-500">{wallets.length} บัญชี</p>
+          {/* Right Side: Profile Picture Avatar */}
+          <div className="relative shrink-0 z-10">
+            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden border-2 border-brand-500/40 shadow-lg flex items-center justify-center bg-slate-100 dark:bg-slate-850">
+              {user.photoURL ? (
+                <img src={user.photoURL} alt={user.name} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-2xl md:text-3xl font-black text-brand-500 uppercase">
+                  {user.name ? user.name.charAt(0) : 'U'}
+                </span>
+              )}
             </div>
-            <div className="px-4 py-2 bg-slate-100/50 dark:bg-slate-800/45 rounded-2xl border border-slate-200/20 text-center min-w-[90px]">
-              <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">เป้าหมายการออม</p>
-              <p className="text-xs font-black text-purple-500">{savingGoals.length} รายการ</p>
-            </div>
-            <div className="px-4 py-2 bg-slate-100/50 dark:bg-slate-800/45 rounded-2xl border border-slate-200/20 text-center min-w-[90px]">
-              <p className="text-[9px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">ธุรกรรมเดือนนี้</p>
-              <p className="text-xs font-black text-emerald-500">{thisMonthTxs.length} รายการ</p>
-            </div>
+            <span className="absolute bottom-1 right-1 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full shadow-sm" />
           </div>
         </div>
       )}
